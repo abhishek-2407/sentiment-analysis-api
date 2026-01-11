@@ -1,0 +1,115 @@
+SERVERLESS SENTIMENT ANALYSIS API
+==================================
+
+Project Structure
+-----------------
+
+Sentiment-Analysis-API/
+│
+├── 📄 Configuration Files
+│   ├── package.json                     # Node.js dependencies and scripts
+│   ├── serverless.yml                   # Serverless Framework configuration
+│   ├── .env.example                     # Environment variables template
+│   ├── .gitignore                       # Git ignore rules
+│   └── LICENSE                          # MIT License
+│
+├── 📁 src/                              # Source code
+│   ├── handlers/                        # Lambda handlers
+│   │   └── analyzeReviews.js            # Main API handler (sentiment analysis)
+│   │
+│   ├── services/                        # Business logic services
+│   │   ├── dynamoDbService.js           # DynamoDB operations (CRUD)
+│   │   └── sentimentAnalysisService.js  # OpenAI GPT-4 integration
+│   │
+│   ├── utils/                           # Utility functions
+│   │   ├── response.js                  # HTTP response helpers
+│   │   └── validator.js                 # Input validation & authentication
+│   │
+│   └── config/                          # Configuration
+│       └── config.js                    # Environment & constants
+│
+├── 📁 scripts/                          # Utility scripts
+│   ├── seedReviews.js                   # Database seeding (100 reviews)
+│   ├── test-api.sh                      # Automated API testing
+│   ├── get-info.sh                      # Deployment information
+│   └── view-logs.sh                     # CloudWatch log viewer
+│
+└── 📁 Documentation/                    # Comprehensive documentation
+    ├── README.md                        # Main documentation (START HERE)
+    ├── DEPLOYMENT.md                    # Complete AWS setup guide
+    ├── QUICKSTART.md                    # 5-minute quick start
+    ├── ARCHITECTURE.md                  # System architecture & diagrams
+    ├── API.md                           # API reference documentation
+    ├── EXAMPLES.md                      # Code examples (cURL, JS, Python)
+    ├── AWS_CONFIG_CHECKLIST.md          # AWS configuration checklist
+    ├── PROJECT_SUMMARY.md               # Project overview & completion status
+
+AWS Resources Created
+---------------------
+
+├── 🔷 API Gateway
+│   ├── REST API: sentiment-analysis-api-dev
+│   ├── Endpoint: POST /analyze
+│   └── CORS: Enabled
+│
+├── 🔷 Lambda Function
+│   ├── Name: sentiment-analysis-api-2-dev-analyzeReviews
+│   ├── Runtime: Node.js 18.x
+│   ├── Memory: 512 MB
+│   └── Timeout: 30 seconds
+│
+├── 🔷 DynamoDB Table
+│   ├── Name: sentiment-analysis-api-2-reviews-dev
+│   ├── Key: reviewId (String)
+│   ├── Attribute: reviewText (String)
+│   └── Records: 100 reviews
+│
+├── 🔷 IAM Role
+│   ├── Name: sentiment-analysis-api-dev-{region}-lambdaRole
+│   ├── Permissions: DynamoDB, CloudWatch Logs
+│   └── Type: Lambda execution role
+│
+├── 🔷 CloudWatch Logs
+│   └── Log Group: /aws/lambda/sentiment-analysis-api-2-dev-analyzeReviews
+│
+└── 🔷 CloudFormation Stack
+    └── Name: sentiment-analysis-api-2-dev
+
+Key Features
+------------
+
+✅ RESTful API for sentiment analysis
+✅ Analyzes 100 restaurant reviews
+✅ Supports 7+ review subjects
+✅ OpenAI GPT-4 powered analysis
+✅ API key authentication
+✅ JSON request/response format
+✅ Serverless architecture (auto-scaling)
+✅ Pay-per-use pricing model
+✅ Comprehensive documentation
+✅ Testing scripts included
+✅ Production-ready structure
+
+Supported Subjects
+------------------
+
+1. Staff behavior
+2. Cleanliness
+3. Taste / Food quality
+4. Ambience
+5. Family suitability
+6. Noise levels
+7. Pricing / Charges
+
+Technology Stack
+----------------
+
+Backend:        Node.js 18.x
+API:            AWS API Gateway (REST)
+Compute:        AWS Lambda
+Database:       Amazon DynamoDB
+AI Model:       OpenAI GPT-4.1
+IaC:            Serverless Framework + CloudFormation
+Logging:        AWS CloudWatch
+Authentication: API Key (Header-based)
+

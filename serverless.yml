@@ -1,0 +1,88 @@
+service: sentiment-analysis-api-2
+
+useDotenv: true
+
+frameworkVersion: '3'
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+  region: ${opt:region, 'us-east-1'}
+  stage: ${opt:stage, 'dev'}
+  memorySize: 512
+  timeout: 30
+  environment:
+    REVIEWS_TABLE: ${self:service}-reviews-${sls:stage}
+    AZURE_OPENAI_API_KEY: ${env:AZURE_OPENAI_API_KEY}
+    AZURE_OPENAI_ENDPOINT: ${env:AZURE_OPENAI_ENDPOINT}
+    AZURE_OPENAI_DEPLOYMENT_NAME: ${env:AZURE_OPENAI_DEPLOYMENT_NAME}
+    API_KEY: ${env:API_KEY}
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - dynamodb:Query
+            - dynamodb:Scan
+            - dynamodb:GetItem
+            - dynamodb:PutItem
+            - dynamodb:UpdateItem
+            - dynamodb:DeleteItem
+            - dynamodb:BatchWriteItem
+          Resource:
+            - Fn::GetAtt: [ReviewsTable, Arn]
+
+functions:
+  analyzeReviews:
+    handler: src/handlers/analyzeReviews.handler
+    description: Analyzes reviews for sentiment on a specific subject
+    events:
+      - http:
+          path: /analyze
+          method: post
+          cors: true
+          private: false
+
+resources:
+  Resources:
+    ReviewsTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${self:provider.environment.REVIEWS_TABLE}
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: reviewId
+            AttributeType: S
+        KeySchema:
+          - AttributeName: reviewId
+            KeyType: HASH
+        Tags:
+          - Key: Environment
+            Value: ${sls:stage}
+          - Key: Service
+            Value: ${self:service}
+
+  Outputs:
+    ReviewsTableName:
+      Description: DynamoDB table for storing reviews
+      Value:
+        Ref: ReviewsTable
+      Export:
+        Name: ${self:service}-${sls:stage}-ReviewsTable
+    
+    ApiEndpoint:
+      Description: API Gateway endpoint URL
+      Value:
+        Fn::Join:
+          - ''
+          - - https://
+            - Ref: ApiGatewayRestApi
+            - .execute-api.
+            - ${self:provider.region}
+            - .amazonaws.com/
+            - ${sls:stage}
+
+plugins:
+  - serverless-offline
+
+
